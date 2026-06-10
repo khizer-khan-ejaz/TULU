@@ -1,0 +1,19 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "The user greeted the assistant with 'أهلاً وسهلا' (a traditional Arabic greeting), and the assistant responded with a welcome message in Arabic, introducing herself as Sophia and asking how she can assist the user today.",
+  "goal": "The assistant should continue the conversation, understanding the user's needs and providing relevant information or assistance.",
+  "call_ended_naturally": false,
+  "agent_initiated_end": false,
+  "_metadata": {
+    "room_name": "reception-54b5a84f37",
+    "transcript_path": "logs\\companion_chat_reception-54b5a84f37_20260402_223234.log",
+    "generated_at": "2026-04-02T17:03:24.268523+00:00",
+    "summary_generated_by": "groq_llama-3.1-8b",
+    "transcript_length": 183,
+    "tokens_used": 317,
+    "model": "llama-3.1-8b-instant",
+    "end_reason": "unknown",
+    "agent_initiated_end": false,
+    "tool_calls": []
+  }
+}

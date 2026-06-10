@@ -1,0 +1,19 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "The user greeted the assistant in Arabic, and the assistant responded in Arabic, initiating a conversation. The user responded with a brief answer, and the assistant followed up with a question. The conversation appears to be ongoing.",
+  "goal": "The assistant should continue to engage the user in conversation, potentially providing more information or clarifying the user's needs.",
+  "call_ended_naturally": false,
+  "agent_initiated_end": false,
+  "_metadata": {
+    "room_name": "reception-286f00f5fc",
+    "transcript_path": "logs\\companion_chat_reception-286f00f5fc_20260403_141141.log",
+    "generated_at": "2026-04-03T08:43:31.247799+00:00",
+    "summary_generated_by": "groq_llama-3.1-8b",
+    "transcript_length": 419,
+    "tokens_used": 418,
+    "model": "llama-3.1-8b-instant",
+    "end_reason": "unknown",
+    "agent_initiated_end": false,
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,14 @@
+livekit==1.0.23
+livekit-agents==1.3.11
+livekit-api==1.0.7
+livekit-blingfire==1.0.0
+livekit-plugins-cartesia==1.2.8
+livekit-plugins-deepgram==1.2.8
+livekit-plugins-groq==1.3.11
+livekit-plugins-silero==1.3.3
+livekit-plugins-turn-detector==1.3.3
+livekit-protocol==1.1.0
+numpy==1.26.4
+flask
+flask-cors
+python-dotenv

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sofie - AI English Tutor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- LIVEKIT SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #ffffff;
+      --accent: #6366f1; /* Indigo to match the navy suit vibe */
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --text-color: #ffffff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body { 
+      font-family: 'Manrope', sans-serif;
+      background: #0f172a;
+      color: var(--text-color);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 1. BACKGROUND WITH CLASSROOM VIBE */
+    .video-background {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .classroom-blur {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      /* UPDATED: Modern bright classroom background */
+      background: url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=2000&auto=format&fit=crop') center/cover;
+      /* Increased blur for depth-of-field effect (Pixar style) */
+      filter: blur(8px) brightness(0.7); 
+      transform: scale(1.1);
+    }
+
+    /* 2. AVATAR CONTAINER */
+    .avatar-container {
+      position: absolute;
+      bottom: -20px; /* Slight offset to hide bottom cut of GIF if any */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 550px; /* Increased width for the character */
+      height: 650px;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .avatar-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      /* Soft drop shadow to ground the character */
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4));
+      /* Slower float animation to respect the GIF's internal movement */
+      animation: gentle-float 6s infinite ease-in-out;
+    }
+
+    @keyframes gentle-float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Speaking indicator glow */
+    .avatar-container.speaking .avatar-image {
+      filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.4)) drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+    }
+
+    /* 3. MAIN INTERFACE LAYER */
+    .interface-layer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .interface-layer > * {
+      pointer-events: auto;
+    }
+
+    /* Header */
+    .top-bar {
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .status-badge {
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(15px);
+      padding: 10px 20px;
+      border-radius: 30px;
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .dot { 
+      width: 10px; 
+      height: 10px; 
+      background: #ef4444; 
+      border-radius: 50%; 
+      transition: 0.3s;
+    }
+    .dot.active { 
+      background: #22c55e; 
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    /* Captions / Transcript */
+    .captions-container {
+      position: absolute;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+      align-items: center; 
+    }
+
+    .caption-bubble {
+      background: rgba(255, 255, 255, 0.9);
+      color: #1e293b;
+      backdrop-filter: blur(12px);
+      padding: 16px 28px;
+      border-radius: 24px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      opacity: 0;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      max-width: 100%;
+      text-align: center;
+    }
+    
+    .caption-bubble.agent, .caption-bubble.user { 
+      border-bottom: 4px solid #6366f1;
+    }
+
+    .caption-bubble.system {
+      background: rgba(0,0,0,0.6);
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      padding: 8px 16px;
+    }
+
+    @keyframes popIn { 
+      from { opacity: 0; transform: scale(0.9) translateY(10px); } 
+      to { opacity: 1; transform: scale(1) translateY(0); } 
+    }
+
+    /* Audio Visualizer */
+    #audio-visualizer {
+      position: absolute;
+      bottom: 220px; /* Moved up slightly */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 300px;
+      height: 60px;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    #audio-visualizer.active {
+      opacity: 0.8;
+    }
+
+    /* Controls */
+    .controls-area {
+      position: absolute;
+      bottom: 50px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      padding: 0 20px;
+      z-index: 20;
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: white;
+      padding: 16px 28px;
+      border-radius: 40px;
+      outline: none;
+      backdrop-filter: blur(10px);
+      width: 250px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    .glass-input::placeholder { color: rgba(255,255,255,0.8); }
+
+    .btn {
+      padding: 16px 36px;
+      border-radius: 40px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary { 
+      background: #ffffff;
+      color: #4f46e5; 
+    }
+    .btn-primary:hover { 
+      transform: translateY(-3px) scale(1.02); 
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3); 
+    }
+
+    .btn-danger { 
+      background: #ef4444;
+      color: white; 
+      display: none; 
+    }
+
+    /* Welcome message */
+    .welcome-message {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 1;
+      opacity: 1;
+      transition: opacity 0.5s;
+      width: 100%;
+    }
+
+    .welcome-message.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .welcome-message h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .welcome-message p {
+      font-size: 1.4rem;
+      opacity: 0.9;
+      font-weight: 500;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- 1. BACKGROUND (Modern Classroom) -->
+  <div class="video-background">
+    <div class="classroom-blur"></div>
+  </div>
+
+  <!-- 2. SOFIE AVATAR (Updated Link) -->
+  <div class="avatar-container" id="avatarContainer">
+    <!-- Using the specific animated GIF link you provided -->
+    <img src="https://sophie.ai/wp-content/uploads/2024/09/Agent2.gif" 
+         alt="Sofie English Tutor" 
+         class="avatar-image"
+         id="avatarImage">
+  </div>
+
+  <!-- 3. UI OVERLAY -->
+  <div class="interface-layer">
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="status-badge">
+        <div class="dot" id="connectionDot"></div>
+        <span id="statusText">Offline</span>
+      </div>
+      <div class="brand">SOFIE • AI TUTOR</div>
+    </div>
+
+    <!-- Welcome Message -->
+    <div class="welcome-message" id="welcomeMsg">
+      <h1>Hello! I'm Sofie.</h1>
+      <p>Your personal English tutor. Ready to learn?</p>
+    </div>
+
+    <!-- Canvas Visualizer -->
+    <canvas id="audio-visualizer"></canvas>
+
+    <!-- Transcripts -->
+    <div class="captions-container" id="captions"></div>
+
+    <!-- Bottom Controls -->
+    <div class="controls-area">
+      <input type="text" id="nameInput" class="glass-input" placeholder="What is your name?" />
+      <button id="connectBtn" class="btn btn-primary" onclick="window.connect()">
+        Start Lesson ✨
+      </button>
+      <button id="disconnectBtn" class="btn btn-danger" onclick="window.disconnect()">
+        End Lesson
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // --- LIVEKIT CONFIG ---
+    // Make sure these point to your running LiveKit Server and Token Server
+    const CONFIG = {
+      serverUrl: "wss://livekit.sizhitsolutions.com",
+      tokenEndpoint: "http://127.0.0.1:5001/getToken"
+    };
+
+    let room;
+    let audioContext, analyser, dataArray;
+    let isConnected = false;
+    let canvas, ctx;
+
+    // --- VISUALIZER SETUP ---
+    function initVisualizer() {
+      canvas = document.getElementById('audio-visualizer');
+      ctx = canvas.getContext('2d');
+      canvas.width = 300;
+      canvas.height = 60;
+    }
+
+    function drawVisualizer() {
+      requestAnimationFrame(drawVisualizer);
+      
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      if (!isConnected || !analyser) return;
+
+      analyser.getByteFrequencyData(dataArray);
+      
+      // Draw centered rounded bars
+      const barCount = 20;
+      const step = Math.floor(dataArray.length / barCount);
+      const barWidth = 6;
+      const gap = 6;
+      const totalWidth = barCount * (barWidth + gap);
+      let startX = (canvas.width - totalWidth) / 2;
+
+      for (let i = 0; i < barCount; i++) {
+        const value = dataArray[i * step];
+        const barHeight = Math.max(4, (value / 255) * canvas.height);
+        
+        ctx.fillStyle = '#ffffff';
+        
+        // Draw rounded rect
+        const x = startX + i * (barWidth + gap);
+        const y = (canvas.height - barHeight) / 2;
+        
+        ctx.beginPath();
+        ctx.roundRect(x, y, barWidth, barHeight, 5);
+        ctx.fill();
+      }
+
+      // Simple voice activity detection to add "Glow" to Sofie
+      const avgVolume = dataArray.reduce((a, b) => a + b) / dataArray.length;
+      const avatarContainer = document.getElementById('avatarContainer');
+      
+      if (avgVolume > 20) {
+        avatarContainer.classList.add('speaking');
+      } else {
+        avatarContainer.classList.remove('speaking');
+      }
+    }
+
+    // --- CONNECTION LOGIC ---
+    window.connect = async function() {
+      const name = document.getElementById("nameInput").value.trim();
+      const btn = document.getElementById("connectBtn");
+      
+      if (!name) { 
+        alert("Please enter your name so I know who I'm teaching! 😊"); 
+        return; 
+      }
+      
+      btn.innerText = "Connecting...";
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch(`${CONFIG.tokenEndpoint}?name=${encodeURIComponent(name)}`);
+        if (!resp.ok) throw new Error("Server error");
+        const data = await resp.json();
+
+        room = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
+
+        room.on(LivekitClient.RoomEvent.Disconnected, () => {
+          resetUI();
+          addCaption("Lesson finished. Great job today! 👋", "system");
+        });
+
+        room.on(LivekitClient.RoomEvent.TranscriptionReceived, (segments) => {
+           segments.forEach(seg => {
+             if(seg.final && seg.text) addCaption(seg.text, "agent");
+           });
+        });
+
+        room.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+          if (track.kind === 'audio') {
+            const el = track.attach();
+            document.body.appendChild(el);
+            startAudioAnalysis(el);
+          }
+        });
+
+        await room.connect(CONFIG.serverUrl, data.token);
+        await room.localParticipant.setMicrophoneEnabled(true);
+
+        // UI Updates
+        isConnected = true;
+        document.getElementById("welcomeMsg").classList.add("hidden");
+        document.getElementById("nameInput").style.display = 'none';
+        btn.style.display = 'none';
+        document.getElementById("disconnectBtn").style.display = 'flex';
+        document.getElementById("connectionDot").classList.add("active");
+        document.getElementById("statusText").innerText = "Online";
+        document.getElementById("audio-visualizer").classList.add("active");
+        
+        addCaption(`Hi ${name}! I'm Sofie. Let's practice English!`, "agent");
+
+      } catch (err) {
+        console.error(err);
+        alert("Could not connect to the classroom. Please check your server.");
+        resetUI();
+      }
+    };
+
+    window.disconnect = async () => {
+      if (room) await room.disconnect();
+    };
+
+    function startAudioAnalysis(audioElement) {
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume();
+
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 128;
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      const src = audioContext.createMediaElementSource(audioElement);
+      src.connect(analyser);
+      analyser.connect(audioContext.destination);
+    }
+
+    function resetUI() {
+      isConnected = false;
+      document.getElementById("connectBtn").style.display = 'flex';
+      document.getElementById("connectBtn").innerText = 'Start Lesson ✨';
+      document.getElementById("connectBtn").disabled = false;
+      document.getElementById("nameInput").style.display = 'block';
+      document.getElementById("disconnectBtn").style.display = 'none';
+      document.getElementById("connectionDot").classList.remove("active");
+      document.getElementById("statusText").innerText = "Offline";
+      document.getElementById("audio-visualizer").classList.remove("active");
+      document.getElementById("welcomeMsg").classList.remove("hidden");
+      document.getElementById("avatarContainer").classList.remove("speaking");
+    }
+
+    function addCaption(text, type) {
+      const container = document.getElementById("captions");
+      const div = document.createElement("div");
+      div.className = `caption-bubble ${type}`;
+      div.innerText = text;
+      container.appendChild(div);
+
+      // Keep only last 3 messages to keep screen clean
+      if (container.children.length > 3) {
+        container.removeChild(container.firstChild);
+      }
+    }
+
+    // Initialize
+    initVisualizer();
+    drawVisualizer();
+
+    // Initial hint
+    addCaption("System ready. Enter your name to begin.", "system");
+
+  </script>
+</body>
+</html>

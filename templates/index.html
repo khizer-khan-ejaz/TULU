@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>City General Hospital — AI Reception</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"
+        rel="stylesheet" />
+    <style>
+        /* ═══════════════════════════════════════════════════
+   VARIABLES & RESET
+   ═══════════════════════════════════════════════════ */
+        :root {
+            --bg: #050a14;
+            --navy: #0a1628;
+            --gold: #c9a84c;
+            --gold-l: #f0d37a;
+            --gold-d: #a07830;
+            --teal: #1ac9b8;
+            --teal-l: #60f5e4;
+            --cyan: #38bdf8;
+            --violet: #a78bfa;
+            --rose: #fb7185;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --glass: rgba(255, 255, 255, .04);
+            --glass2: rgba(255, 255, 255, .08);
+            --glass-b: rgba(255, 255, 255, .07);
+            --r: 20px;
+            --r2: 28px;
+            --fast: .2s;
+            --med: .4s;
+            --ease: cubic-bezier(.4, 0, .2, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg)
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none
+        }
+
+        input {
+            font-family: inherit
+        }
+
+        .mat {
+            font-family: 'Material Symbols Rounded';
+            font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+            user-select: none
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, .1);
+            border-radius: 9px
+        }
+
+        ::selection {
+            background: var(--gold);
+            color: var(--bg)
+        }
+
+        /* ═══════════════════════════════════════════════════
+   THREE.JS CANVAS
+   ═══════════════════════════════════════════════════ */
+        #threeCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        /* ═══════════════════════════════════════════════════
+   WELCOME OVERLAY
+   ═══════════════════════════════════════════════════ */
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center, rgba(5, 10, 20, .85), rgba(5, 10, 20, .97));
+            backdrop-filter: blur(40px);
+            transition: opacity .8s var(--ease), visibility .8s;
+        }
+
+        .welcome-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none
+        }
+
+        .w-card {
+            width: 480px;
+            max-width: 90vw;
+            padding: 52px 44px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015));
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 36px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .05);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* glow ring top */
+        .w-card::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 168, 76, .2), transparent 70%);
+            pointer-events: none;
+        }
+
+        .w-emblem {
+            width: 88px;
+            height: 88px;
+            margin: 0 auto 28px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-l));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: 900;
+            color: var(--bg);
+            box-shadow: 0 8px 40px rgba(201, 168, 76, .35);
+            position: relative;
+            z-index: 2;
+        }
+
+        .w-emblem::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 28px;
+            border: 2px solid rgba(201, 168, 76, .15);
+            animation: emblemPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes emblemPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1
+            }
+
+            50% {
+                transform: scale(1.08);
+                opacity: .4
+            }
+        }
+
+        .w-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold-l), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .w-sub {
+            font-size: .85rem;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 36px
+        }
+
+        .w-input {
+            width: 100%;
+            padding: 16px 24px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(255, 255, 255, .08);
+            background: rgba(255, 255, 255, .03);
+            color: var(--text);
+            font-size: .95rem;
+            text-align: center;
+            outline: none;
+            transition: border var(--fast), box-shadow var(--fast);
+            margin-bottom: 18px;
+        }
+
+        .w-select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(255, 255, 255, .08);
+            background: rgba(255, 255, 255, .03);
+            color: var(--text);
+            font-size: .92rem;
+            outline: none;
+            transition: border var(--fast), box-shadow var(--fast);
+            margin-bottom: 18px;
+        }
+
+        .w-select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, .12)
+        }
+
+        .w-select option {
+            background: #0f1c30;
+            color: var(--text);
+        }
+
+        .w-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, .12)
+        }
+
+        .w-input::placeholder {
+            color: var(--muted)
+        }
+
+        .w-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-d));
+            color: var(--bg);
+            font-size: .95rem;
+            font-weight: 800;
+            letter-spacing: .4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 28px rgba(201, 168, 76, .3);
+            transition: transform var(--fast), box-shadow var(--fast);
+        }
+
+        .w-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(201, 168, 76, .45)
+        }
+
+        .w-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        /* ═══════════════════════════════════════════════════
+   MAIN HUD LAYOUT
+   ═══════════════════════════════════════════════════ */
+        .hud {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            grid-template-rows: 64px 1fr auto;
+            pointer-events: none;
+        }
+
+        .hud>* {
+            pointer-events: auto
+        }
+
+        /* ─── TOP BAR ─── */
+        .topbar {
+            grid-column: 1/-1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            height: 64px;
+            background: linear-gradient(180deg, rgba(5, 10, 20, .9) 0%, rgba(5, 10, 20, .4) 70%, transparent 100%);
+            z-index: 20;
+        }
+
+        .tb-left {
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .tb-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-l));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 18px;
+            color: var(--bg);
+            box-shadow: 0 2px 12px rgba(201, 168, 76, .25);
+        }
+
+        .tb-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            color: var(--gold-l);
+            line-height: 1
+        }
+
+        .tb-tag {
+            font-size: .6rem;
+            color: var(--muted);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 2px
+        }
+
+        .tb-right {
+            display: flex;
+            align-items: center;
+            gap: 16px
+        }
+
+        .tb-clock {
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums
+        }
+
+        .tb-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--glass-b);
+            font-size: .75rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+            transition: var(--med);
+        }
+
+        .status-dot.on {
+            background: #22c55e;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, .2);
+            animation: sPulse 2s infinite;
+        }
+
+        @keyframes sPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 4px rgba(34, 197, 94, .2)
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(34, 197, 94, .05)
+            }
+        }
+
+        /* ─── LEFT: CAROUSEL ZONE ─── */
+        .carousel-zone {
+            position: relative;
+            overflow: hidden;
+            pointer-events: auto;
+        }
+
+        /* photo slides */
+        .c-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+            pointer-events: none;
+        }
+
+        .c-slide.active {
+            opacity: 1
+        }
+
+        .c-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(.65) saturate(1.15);
+            animation: kb 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes kb {
+            0% {
+                transform: scale(1)
+            }
+
+            100% {
+                transform: scale(1.06) translate(-0.5%, -0.5%)
+            }
+        }
+
+        .c-slide::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(to bottom, rgba(5, 10, 20, .3) 0%, transparent 25%, transparent 55%, rgba(5, 10, 20, .9) 100%),
+                linear-gradient(to right, transparent 40%, rgba(5, 10, 20, .5) 100%);
+        }
+
+        /* slide caption */
+        .c-caption {
+            position: absolute;
+            bottom: 28px;
+            left: 28px;
+            z-index: 5;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity .5s .4s, transform .5s .4s;
+        }
+
+        .c-slide.active .c-caption {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        .c-caption-inner {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 22px;
+            border-radius: 18px;
+            background: rgba(0, 0, 0, .5);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .c-num {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-l));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .75rem;
+            font-weight: 800;
+            color: var(--bg);
+            flex-shrink: 0;
+        }
+
+        .c-label {
+            font-weight: 600;
+            font-size: .88rem;
+            line-height: 1.25
+        }
+
+        .c-sublabel {
+            font-size: .7rem;
+            color: var(--muted);
+            margin-top: 1px
+        }
+
+        /* dots */
+        .c-dots {
+            position: absolute;
+            bottom: 28px;
+            right: 28px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .c-dots button {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            padding: 0;
+            background: rgba(255, 255, 255, .2);
+            transition: var(--fast);
+        }
+
+        .c-dots button.active {
+            background: var(--gold);
+            height: 24px;
+            border-radius: 5px;
+            box-shadow: 0 0 12px rgba(201, 168, 76, .4);
+        }
+
+        .c-counter {
+            position: absolute;
+            top: 20px;
+            left: 28px;
+            z-index: 5;
+            font-size: .72rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, .35);
+            letter-spacing: 2px;
+        }
+
+        /* ─── RIGHT: RECEPTION PANEL ─── */
+        .rx-panel {
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, rgba(10, 22, 40, .75), rgba(5, 10, 20, .85));
+            backdrop-filter: blur(24px) saturate(1.3);
+            border-left: 1px solid var(--glass-b);
+            overflow: hidden;
+        }
+
+        /* avatar section */
+        .avatar-section {
+            flex-shrink: 0;
+            padding: 8px 12px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-b);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, rgba(201, 168, 76, .08), transparent 70%);
+            pointer-events: none;
+        }
+
+        /* 3D avatar container */
+        .av-3d-wrap {
+            position: relative;
+            width: 200px;
+            height: 220px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .av-3d-wrap .av-glow {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(201, 168, 76, .25), transparent 70%);
+            filter: blur(8px);
+            opacity: 0.6;
+            transition: opacity var(--med);
+        }
+
+        .av-3d-wrap.speaking .av-glow {
+            opacity: 1;
+            background: radial-gradient(ellipse, rgba(201, 168, 76, .5), rgba(26, 201, 184, .2) 60%, transparent 80%);
+            animation: glowPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                transform: translateX(-50%) scale(1);
+                opacity: .8
+            }
+
+            50% {
+                transform: translateX(-50%) scale(1.15);
+                opacity: 1
+            }
+        }
+
+        .av-3d-img {
+            position: relative;
+            z-index: 2;
+            width: 180px;
+            height: 210px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .5));
+            animation: avFloat 5s ease-in-out infinite;
+        }
+
+        .av-3d-wrap.speaking .av-3d-img {
+            filter: drop-shadow(0 0 18px rgba(201, 168, 76, .3)) drop-shadow(0 8px 24px rgba(0, 0, 0, .5));
+        }
+
+        @keyframes avFloat {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-6px)
+            }
+        }
+
+        /* online badge */
+        .av-online {
+            position: absolute;
+            bottom: 32px;
+            right: 12px;
+            z-index: 3;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 3px solid var(--bg);
+            opacity: 0;
+            transition: opacity var(--fast);
+        }
+
+        .av-online.show {
+            opacity: 1
+        }
+
+        .av-label {
+            margin-top: 4px;
+            font-weight: 700;
+            font-size: .95rem
+        }
+
+        .av-role {
+            font-size: .68rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 2px;
+            background: linear-gradient(90deg, var(--gold), var(--teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* voice wave */
+        .voice-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5px;
+            height: 24px;
+            margin-top: 6px;
+            opacity: 0;
+            transition: opacity var(--fast);
+        }
+
+        .voice-wave.on {
+            opacity: 1
+        }
+
+        .voice-wave span {
+            width: 3px;
+            border-radius: 2px;
+            background: linear-gradient(to top, var(--gold), var(--teal));
+            animation: vw .6s ease-in-out infinite alternate;
+        }
+
+        .voice-wave span:nth-child(1) {
+            height: 5px;
+            animation-delay: 0s
+        }
+
+        .voice-wave span:nth-child(2) {
+            height: 12px;
+            animation-delay: .06s
+        }
+
+        .voice-wave span:nth-child(3) {
+            height: 20px;
+            animation-delay: .12s
+        }
+
+        .voice-wave span:nth-child(4) {
+            height: 16px;
+            animation-delay: .18s
+        }
+
+        .voice-wave span:nth-child(5) {
+            height: 8px;
+            animation-delay: .24s
+        }
+
+        .voice-wave span:nth-child(6) {
+            height: 18px;
+            animation-delay: .1s
+        }
+
+        .voice-wave span:nth-child(7) {
+            height: 10px;
+            animation-delay: .2s
+        }
+
+        .voice-wave span:nth-child(8) {
+            height: 14px;
+            animation-delay: .04s
+        }
+
+        .voice-wave span:nth-child(9) {
+            height: 6px;
+            animation-delay: .16s
+        }
+
+        @keyframes vw {
+            to {
+                height: 2px
+            }
+        }
+
+        /* chat */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .msg {
+            max-width: 92%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: .84rem;
+            line-height: 1.55;
+            word-wrap: break-word;
+            animation: msgIn .3s var(--ease);
+        }
+
+        @keyframes msgIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px) scale(.97)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .msg.agent, .msg.user {
+            align-self: flex-start;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+            border: 1px solid var(--glass-b);
+            border-radius: 16px;
+        }
+
+        .msg.sys {
+            align-self: center;
+            background: rgba(0, 0, 0, .35);
+            color: var(--muted);
+            font-size: .72rem;
+            padding: 6px 14px;
+            border-radius: 18px;
+        }
+
+        .msg-label {
+            font-size: .62rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+            color: var(--gold)
+        }
+
+        .msg-time {
+            font-size: .58rem;
+            color: var(--muted);
+            margin-top: 3px;
+            text-align: right
+        }
+
+        /* info cards */
+        .info-grid {
+            flex-shrink: 0;
+            padding: 0 18px 14px;
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .info-grid.show {
+            display: grid
+        }
+
+        .info-card {
+            padding: 12px;
+            border-radius: 14px;
+            background: var(--glass);
+            border: 1px solid var(--glass-b);
+            text-align: center;
+            transition: var(--fast);
+        }
+
+        .info-card:hover {
+            background: var(--glass2);
+            border-color: rgba(201, 168, 76, .15)
+        }
+
+        .info-card .mat {
+            font-size: 20px;
+            color: var(--gold);
+            display: block;
+            margin-bottom: 4px
+        }
+
+        .info-card span {
+            font-size: .7rem;
+            font-weight: 600;
+            color: var(--muted)
+        }
+
+        /* ─── BOTTOM BAR ─── */
+        .bottom-bar {
+            grid-column: 1/-1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 24px;
+            flex-wrap: wrap;
+            background: linear-gradient(0deg, rgba(5, 10, 20, .95) 0%, rgba(5, 10, 20, .6) 80%, transparent 100%);
+            z-index: 20;
+        }
+
+        .quick-chips {
+            display: none;
+            gap: 7px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+
+        .quick-chips.show {
+            display: flex
+        }
+
+        .qchip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 16px;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--glass-b);
+            color: var(--text);
+            font-size: .74rem;
+            font-weight: 600;
+            transition: var(--fast);
+        }
+
+        .qchip:hover {
+            background: rgba(201, 168, 76, .1);
+            border-color: var(--gold);
+            color: var(--gold-l);
+            box-shadow: 0 0 20px rgba(201, 168, 76, .08);
+        }
+
+        .qchip .mat {
+            font-size: 15px
+        }
+
+        .mic-pill {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 24px;
+            background: rgba(26, 201, 184, .08);
+            border: 1px solid var(--teal);
+            font-size: .76rem;
+            font-weight: 600;
+            color: var(--teal-l);
+        }
+
+        .mic-pill.show {
+            display: flex
+        }
+
+        .mic-blink {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--teal);
+            animation: sPulse 1.5s infinite;
+        }
+
+        .end-btn {
+            display: none;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 22px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: #fff;
+            font-size: .8rem;
+            font-weight: 700;
+            box-shadow: 0 4px 18px rgba(220, 38, 38, .2);
+            transition: var(--fast);
+        }
+
+        .end-btn.show {
+            display: inline-flex
+        }
+
+        .end-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(220, 38, 38, .3)
+        }
+
+        /* ─── TICKER ─── */
+        .ticker-bar {
+            grid-column: 1/-1;
+            overflow: hidden;
+            padding: 5px 0;
+            background: rgba(201, 168, 76, .03);
+            border-top: 1px solid rgba(201, 168, 76, .06);
+            z-index: 20;
+        }
+
+        .ticker-track {
+            display: flex;
+            gap: 44px;
+            width: max-content;
+            animation: tickScroll 45s linear infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes tickScroll {
+            0% {
+                transform: translateX(0)
+            }
+
+            100% {
+                transform: translateX(-50%)
+            }
+        }
+
+        .ticker-item {
+            font-size: .65rem;
+            font-weight: 600;
+            color: var(--gold);
+            letter-spacing: .4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            opacity: .7;
+        }
+
+        .ticker-item .mat {
+            font-size: 13px
+        }
+
+        /* ═══════════════════════════════════════════════════
+   3D SCENE OVERLAY EFFECTS
+   ═══════════════════════════════════════════════════ */
+        .scene-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(5, 10, 20, .7) 100%);
+        }
+
+        .scene-scanlines {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            opacity: .02;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, .03) 2px, rgba(255, 255, 255, .03) 4px);
+        }
+
+        /* ═══════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════ */
+        @media(max-width:960px) {
+            .hud {
+                grid-template-columns: 1fr;
+                grid-template-rows: 56px 35vh 1fr auto auto
+            }
+
+            .carousel-zone {
+                grid-row: 2
+            }
+
+            .rx-panel {
+                grid-row: 3;
+                border-left: none;
+                border-top: 1px solid var(--glass-b)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Three.js Canvas -->
+    <canvas id="threeCanvas"></canvas>
+    <div class="scene-vignette"></div>
+    <div class="scene-scanlines"></div>
+
+    <!-- ════ WELCOME OVERLAY ════ -->
+    <div class="welcome-overlay" id="welcomeOverlay">
+        <div class="w-card">
+            <div class="w-emblem">G</div>
+            <div class="w-title">City General Hospital</div>
+            <p class="w-sub">Step into our immersive reception. Speak with Sophia to explore admissions, campus, and
+                everything City General Hospital.</p>
+            <input class="w-input" id="nameInput" placeholder="Enter your name" autocomplete="off" />
+            <select class="w-select" id="langSelect" aria-label="Select language">
+                <option value="en" selected>English</option>
+                <option value="hi">Hindi</option>
+                <option value="ar">Arabic</option>
+            </select>
+            <button class="w-btn" id="startBtn" onclick="handleStart()">
+                <span class="mat">mic</span> Begin Conversation
+            </button>
+        </div>
+    </div>
+
+    <!-- ════ HUD LAYOUT ════ -->
+    <div class="hud">
+
+        <!-- TOP BAR -->
+        <div class="topbar">
+            <div class="tb-left">
+                <div class="tb-logo">G</div>
+                <div>
+                    <div class="tb-name">City General Hospital</div>
+                    <div class="tb-tag">AI Reception Desk</div>
+                </div>
+            </div>
+            <div class="tb-right">
+                <span class="tb-clock" id="clock"></span>
+                <div class="tb-status">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusLabel">Offline</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEFT: CAROUSEL -->
+        <section class="carousel-zone" id="carouselZone">
+            <div class="c-counter" id="cCounter">01 / 08</div>
+            <div class="c-dots" id="cDots"></div>
+        </section>
+
+        <!-- RIGHT: RECEPTION PANEL -->
+        <section class="rx-panel">
+            <div class="avatar-section">
+                <div class="av-3d-wrap" id="av3dWrap">
+                    <img class="av-3d-img" src="https://sophie.ai/wp-content/uploads/2024/09/Agent2.gif"
+                        alt="Sophia 3D Avatar" />
+                    <div class="av-glow"></div>
+                    <div class="av-online" id="avOnline"></div>
+                </div>
+                <div class="av-label">Sophia</div>
+                <div class="av-role">Reception Assistant</div>
+                <div class="voice-wave" id="voiceWave">
+                    <span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+
+            <div class="chat-area" id="chatArea"></div>
+
+            <div class="info-grid show" id="infoGrid">
+                <div class="info-card"><span class="mat">schedule</span><span>Mon-Fri 8am-4:30pm</span></div>
+                <div class="info-card"><span class="mat">call</span><span>+1 (555) 123-4567</span></div>
+                <div class="info-card"><span class="mat">mail</span><span>admissions@citygeneral.edu</span></div>
+                <div class="info-card"><span class="mat">language</span><span>CBSE + Cambridge</span></div>
+            </div>
+        </section>
+
+        <!-- TICKER -->
+        <div class="ticker-bar">
+            <div class="ticker-track" id="tickerTrack"></div>
+        </div>
+
+        <!-- BOTTOM BAR -->
+        <div class="bottom-bar">
+            <div class="quick-chips" id="quickChips">
+                <button class="qchip" id="chipAdmissions" data-q="Tell me about the admission process"><span
+                        class="mat">school</span>Admissions</button>
+                <button class="qchip" id="chipFees" data-q="What are the school fees?"><span class="mat">payments</span>Fees</button>
+                <button class="qchip" id="chipTour" data-q="Can you give me a virtual campus tour?"><span class="mat">map</span>Campus
+                    Tour</button>
+                <button class="qchip" id="chipFacilities" data-q="What facilities do you have?"><span
+                        class="mat">sports_soccer</span>Facilities</button>
+                <button class="qchip" id="chipCurriculum" data-q="What is the school curriculum?"><span
+                        class="mat">menu_book</span>Curriculum</button>
+                <button class="qchip" id="chipAppointment" data-q="I would like to book an appointment"><span
+                        class="mat">event</span>Appointment</button>
+            </div>
+            <div class="mic-pill" id="micPill">
+                <div class="mic-blink"></div>Listening...
+            </div>
+            <button class="end-btn" id="endBtn" onclick="handleEnd()"><span class="mat">call_end</span>End</button>
+        </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT - THREE.JS SCENE + LIVEKIT LOGIC
+     ═══════════════════════════════════════════════════════════ -->
+    <script>
+        // ═══════════════════════════════════════════════════
+        // THREE.JS - IMMERSIVE 3D BACKGROUND
+        // ═══════════════════════════════════════════════════
+        (function () {
+            const canvas = document.getElementById('threeCanvas');
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 0.8;
+
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x050a14, 0.035);
+
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+            camera.position.set(0, 2, 18);
+
+            // ── LIGHTING ──
+            const ambient = new THREE.AmbientLight(0x1a2744, 0.4);
+            scene.add(ambient);
+
+            const pointGold = new THREE.PointLight(0xc9a84c, 2.5, 60);
+            pointGold.position.set(-8, 6, 5);
+            scene.add(pointGold);
+
+            const pointTeal = new THREE.PointLight(0x1ac9b8, 2, 50);
+            pointTeal.position.set(8, -4, 8);
+            scene.add(pointTeal);
+
+            const pointViolet = new THREE.PointLight(0xa78bfa, 1.2, 40);
+            pointViolet.position.set(0, 8, -5);
+            scene.add(pointViolet);
+
+            // ── FLOATING GEOMETRIC SHAPES ──
+            const shapes = [];
+            const geoTypes = [
+                new THREE.IcosahedronGeometry(1, 0),
+                new THREE.OctahedronGeometry(0.9, 0),
+                new THREE.TorusGeometry(0.7, 0.25, 12, 32),
+                new THREE.TetrahedronGeometry(0.8, 0),
+                new THREE.DodecahedronGeometry(0.7, 0),
+                new THREE.TorusKnotGeometry(0.5, 0.18, 64, 16),
+            ];
+
+            const matGlass = new THREE.MeshPhysicalMaterial({
+                color: 0xc9a84c, metalness: 0.1, roughness: 0.05,
+                transparent: true, opacity: 0.18,
+                envMapIntensity: 1.5
+            });
+            const matWire = new THREE.MeshBasicMaterial({
+                color: 0x1ac9b8, wireframe: true, transparent: true, opacity: 0.12
+            });
+            const matGold = new THREE.MeshPhysicalMaterial({
+                color: 0xf0d37a, metalness: 0.7, roughness: 0.2,
+                transparent: true, opacity: 0.25
+            });
+            const mats = [matGlass, matWire, matGold];
+
+            for (let i = 0; i < 18; i++) {
+                const geo = geoTypes[Math.floor(Math.random() * geoTypes.length)];
+                const mat = mats[Math.floor(Math.random() * mats.length)].clone();
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(
+                    (Math.random() - 0.5) * 40,
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 30 - 5
+                );
+                const s = 0.4 + Math.random() * 1.2;
+                mesh.scale.set(s, s, s);
+                mesh.userData = {
+                    rotSpeed: new THREE.Vector3(
+                        (Math.random() - 0.5) * 0.008,
+                        (Math.random() - 0.5) * 0.008,
+                        (Math.random() - 0.5) * 0.004
+                    ),
+                    floatOffset: Math.random() * Math.PI * 2,
+                    floatSpeed: 0.3 + Math.random() * 0.5,
+                    floatAmp: 0.3 + Math.random() * 0.8,
+                    baseY: mesh.position.y
+                };
+                scene.add(mesh);
+                shapes.push(mesh);
+            }
+
+            // ── PARTICLE FIELD ──
+            const pCount = 3000;
+            const pGeo = new THREE.BufferGeometry();
+            const pPos = new Float32Array(pCount * 3);
+            const pSizes = new Float32Array(pCount);
+            for (let i = 0; i < pCount; i++) {
+                pPos[i * 3] = (Math.random() - 0.5) * 80;
+                pPos[i * 3 + 1] = (Math.random() - 0.5) * 50;
+                pPos[i * 3 + 2] = (Math.random() - 0.5) * 80;
+                pSizes[i] = Math.random() * 2 + 0.5;
+            }
+            pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+            pGeo.setAttribute('size', new THREE.BufferAttribute(pSizes, 1));
+
+            // particle texture
+            const pCanvas = document.createElement('canvas');
+            pCanvas.width = 64; pCanvas.height = 64;
+            const pCtx = pCanvas.getContext('2d');
+            const grad = pCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+            grad.addColorStop(0, 'rgba(240,211,122,1)');
+            grad.addColorStop(0.3, 'rgba(201,168,76,0.6)');
+            grad.addColorStop(1, 'rgba(201,168,76,0)');
+            pCtx.fillStyle = grad;
+            pCtx.fillRect(0, 0, 64, 64);
+            const pTex = new THREE.CanvasTexture(pCanvas);
+
+            const pMat = new THREE.PointsMaterial({
+                map: pTex, size: 0.35, sizeAttenuation: true,
+                transparent: true, opacity: 0.6,
+                blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            const particles = new THREE.Points(pGeo, pMat);
+            scene.add(particles);
+
+            // ── CENTRAL HOLOGRAPHIC RINGS ──
+            const ringGeo = new THREE.TorusGeometry(3.5, 0.04, 16, 100);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xc9a84c, transparent: true, opacity: 0.15 });
+            const ring1 = new THREE.Mesh(ringGeo, ringMat);
+            ring1.position.set(0, 1, -2);
+            scene.add(ring1);
+
+            const ring2Geo = new THREE.TorusGeometry(4.2, 0.03, 16, 100);
+            const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x1ac9b8, transparent: true, opacity: 0.08 });
+            const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+            ring2.position.set(0, 1, -2);
+            ring2.rotation.x = Math.PI / 4;
+            scene.add(ring2);
+
+            const ring3 = new THREE.Mesh(
+                new THREE.TorusGeometry(4.2, 0.03, 16, 100),
+                new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.06 })
+            );
+            ring3.position.set(0, 1, -2);
+            ring3.rotation.x = -Math.PI / 3;
+            ring3.rotation.y = Math.PI / 6;
+            scene.add(ring3);
+
+            // ── GRID FLOOR ──
+            const gridHelper = new THREE.GridHelper(80, 60, 0x0d1f3c, 0x0a1628);
+            gridHelper.position.y = -8;
+            gridHelper.material.transparent = true;
+            gridHelper.material.opacity = 0.3;
+            scene.add(gridHelper);
+
+            // ── VOICE-REACTIVE STATE ──
+            let voiceLevel = 0;
+            window._set3DVoice = function (v) { voiceLevel = v; };
+
+            // ── ANIMATION LOOP ──
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const t = clock.getElapsedTime();
+
+                // camera gentle orbit
+                camera.position.x = Math.sin(t * 0.08) * 2;
+                camera.position.y = 2 + Math.sin(t * 0.12) * 0.8;
+                camera.lookAt(0, 0.5, 0);
+
+                // shapes float & rotate
+                shapes.forEach(function (m) {
+                    var u = m.userData;
+                    m.rotation.x += u.rotSpeed.x;
+                    m.rotation.y += u.rotSpeed.y;
+                    m.rotation.z += u.rotSpeed.z;
+                    m.position.y = u.baseY + Math.sin(t * u.floatSpeed + u.floatOffset) * u.floatAmp;
+                });
+
+                // rings rotate
+                ring1.rotation.z = t * 0.15;
+                ring2.rotation.z = -t * 0.1;
+                ring2.rotation.x = Math.PI / 4 + Math.sin(t * 0.2) * 0.1;
+                ring3.rotation.z = t * 0.08;
+
+                // particles gentle drift
+                var positions = particles.geometry.attributes.position.array;
+                for (var i = 0; i < pCount; i++) {
+                    positions[i * 3 + 1] += Math.sin(t * 0.5 + i) * 0.002;
+                }
+                particles.geometry.attributes.position.needsUpdate = true;
+                particles.rotation.y = t * 0.01;
+
+                // voice reactivity - scale rings & pulse lights
+                var vl = voiceLevel;
+                var pulse = 1 + vl * 0.4;
+                ring1.scale.set(pulse, pulse, pulse);
+                ring1.material.opacity = 0.15 + vl * 0.25;
+                ring2.scale.set(pulse * 0.95, pulse * 0.95, pulse * 0.95);
+                pointGold.intensity = 2.5 + vl * 4;
+                pointTeal.intensity = 2 + vl * 3;
+
+                // light animation
+                pointGold.position.x = -8 + Math.sin(t * 0.3) * 3;
+                pointGold.position.y = 6 + Math.cos(t * 0.2) * 2;
+                pointTeal.position.x = 8 + Math.cos(t * 0.25) * 3;
+                pointTeal.position.y = -4 + Math.sin(t * 0.3) * 2;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', function () {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        })();
+
+
+        // ═══════════════════════════════════════════════════
+        // APP LOGIC - CAROUSEL, CHAT, LIVEKIT
+        // ═══════════════════════════════════════════════════
+        var CFG = { tokenUrl: "/getToken", serverUrl: "", slideMs: 7000 };
+
+        var PHOTOS = [
+            { label: "Main Campus Entrance", sub: "Where every great journey begins", url: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1400&q=80" },
+            { label: "Smart Classroom", sub: "Interactive learning spaces", url: "https://images.unsplash.com/photo-1580894894513-541e068a3e2b?w=1400&q=80" },
+            { label: "Science Laboratory", sub: "Hands-on experiments daily", url: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=1400&q=80" },
+            { label: "Computer & Robotics Lab", sub: "Building tomorrow's innovators", url: "https://images.unsplash.com/photo-1606761568499-6d2451b23c66?w=1400&q=80" },
+            { label: "Library & Reading Hall", sub: "25,000+ books and digital stations", url: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=1400&q=80" },
+            { label: "Sports Complex", sub: "Fitness, teamwork, excellence", url: "https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=1400&q=80" },
+            { label: "Performing Arts Auditorium", sub: "500-seat stage for young stars", url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1400&q=80" },
+            { label: "Student Achievements Wall", sub: "Trophies, medals, and awards", url: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1400&q=80" },
+        ];
+        var TICKER_ITEMS = [
+            "Admissions Open for 2026-27", "CBSE + Cambridge Curriculum", "20:1 Student-Teacher Ratio",
+            "Smart Classrooms & Robotics Lab", "Olympic Swimming Pool", "40+ Transport Routes",
+            "Scholarships Available", "Annual Science Olympiad Champions",
+        ];
+
+        var LANG_TEXTS = {
+            en: {
+                offline: "Offline",
+                online: "Online",
+                connecting: "Connecting...",
+                begin: "Begin Conversation",
+                connectedSys: "Connected - Sophia is ready to help you.",
+                disconnectedSys: "Thank you for visiting City General Hospital!",
+                welcomeSys: "Welcome! Enter your name to begin.",
+                connectFailed: "Connection failed. Please try again.",
+                namePlaceholder: "Enter your name",
+                listening: "Listening...",
+                end: "End",
+                wSub: "Step into our immersive reception. Speak with Sophia to explore admissions, campus, and everything City General Hospital.",
+                chips: {
+                    admissions: { label: "Admissions", q: "Tell me about the admission process" },
+                    fees: { label: "Fees", q: "What are the school fees?" },
+                    tour: { label: "Campus Tour", q: "Can you give me a virtual campus tour?" },
+                    facilities: { label: "Facilities", q: "What facilities do you have?" },
+                    curriculum: { label: "Curriculum", q: "What is the school curriculum?" },
+                    appointment: { label: "Appointment", q: "I would like to book an appointment" },
+                },
+            },
+            hi: {
+                offline: "ऑफलाइन",
+                online: "ऑनलाइन",
+                connecting: "जुड़ रहे हैं...",
+                begin: "बातचीत शुरू करें",
+                connectedSys: "कनेक्ट हो गया - सोफिया आपकी मदद के लिए तैयार है।",
+                disconnectedSys: "City General Hospital आने के लिए धन्यवाद!",
+                welcomeSys: "स्वागत है! शुरू करने के लिए अपना नाम दर्ज करें।",
+                connectFailed: "कनेक्शन विफल रहा। कृपया फिर से प्रयास करें।",
+                namePlaceholder: "अपना नाम दर्ज करें",
+                listening: "सुन रही हूं...",
+                end: "समाप्त करें",
+                wSub: "हमारे इमर्सिव रिसेप्शन में आपका स्वागत है। एडमिशन, कैंपस और City General की जानकारी के लिए Sophia से बात करें।",
+                chips: {
+                    admissions: { label: "एडमिशन", q: "मुझे एडमिशन प्रक्रिया के बारे में बताइए" },
+                    fees: { label: "फीस", q: "स्कूल की फीस क्या है?" },
+                    tour: { label: "कैंपस टूर", q: "क्या आप वर्चुअल कैंपस टूर दे सकते हैं?" },
+                    facilities: { label: "सुविधाएं", q: "आपके पास कौन-कौन सी सुविधाएं हैं?" },
+                    curriculum: { label: "पाठ्यक्रम", q: "स्कूल का करिकुलम क्या है?" },
+                    appointment: { label: "अपॉइंटमेंट", q: "मैं एक अपॉइंटमेंट बुक करना चाहता हूं" },
+                },
+            },
+            ar: {
+                offline: "غير متصل",
+                online: "متصل",
+                connecting: "جاري الاتصال...",
+                begin: "ابدأ المحادثة",
+                connectedSys: "تم الاتصال - صوفيا جاهزة لمساعدتك.",
+                disconnectedSys: "شكرا لزيارتك City General Hospital!",
+                welcomeSys: "أهلا بك! أدخل اسمك للبدء.",
+                connectFailed: "فشل الاتصال. يرجى المحاولة مرة أخرى.",
+                namePlaceholder: "أدخل اسمك",
+                listening: "جاري الاستماع...",
+                end: "إنهاء",
+                wSub: "ادخل إلى مكتب الاستقبال التفاعلي. تحدث مع صوفيا للتعرف على القبول والحرم وكل ما يتعلق بمدرسة City General Hospital.",
+                chips: {
+                    admissions: { label: "القبول", q: "أخبرني عن إجراءات القبول" },
+                    fees: { label: "الرسوم", q: "ما هي رسوم المدرسة؟" },
+                    tour: { label: "جولة الحرم", q: "هل يمكنك تقديم جولة افتراضية في الحرم؟" },
+                    facilities: { label: "المرافق", q: "ما هي المرافق المتوفرة لديكم؟" },
+                    curriculum: { label: "المنهج", q: "ما هو منهج المدرسة؟" },
+                    appointment: { label: "موعد", q: "أرغب في حجز موعد" },
+                },
+            },
+        };
+
+        // ── STATE ──
+        var room = null, audioCtx = null, analyser = null, dataArr = null;
+        var connected = false, curSlide = 0, slideTimer = null;
+
+        // ── REFS ──
+        var _$ = function (id) { return document.getElementById(id) };
+        var welcomeOverlay = _$('welcomeOverlay'), nameInput = _$('nameInput'), startBtn = _$('startBtn'), endBtn = _$('endBtn');
+        var langSelect = _$('langSelect');
+        var statusDot = _$('statusDot'), statusLabel = _$('statusLabel'), chatArea = _$('chatArea');
+        var av3dWrap = _$('av3dWrap'), voiceWave = _$('voiceWave'), avOnline = _$('avOnline');
+        var quickChips = _$('quickChips'), micPill = _$('micPill'), infoGrid = _$('infoGrid');
+        var carouselZone = _$('carouselZone'), cDots = _$('cDots'), cCounter = _$('cCounter');
+        var clockEl = _$('clock');
+
+        function selectedLang() {
+            var lang = (langSelect && langSelect.value ? langSelect.value : 'en').toLowerCase();
+            return LANG_TEXTS[lang] ? lang : 'en';
+        }
+
+        function t() {
+            return LANG_TEXTS[selectedLang()];
+        }
+
+        function localeForLang() {
+            var lang = selectedLang();
+            if (lang === 'hi') return 'hi-IN';
+            if (lang === 'ar') return 'ar-SA';
+            return 'en-US';
+        }
+
+        function setChip(id, data) {
+            var chip = _$(id);
+            if (!chip || !data) return;
+            var icon = chip.querySelector('.mat');
+            chip.dataset.q = data.q;
+            chip.innerHTML = (icon ? icon.outerHTML : '') + data.label;
+        }
+
+        function applyLanguageUI() {
+            var text = t();
+            document.documentElement.lang = selectedLang();
+            nameInput.placeholder = text.namePlaceholder;
+            statusLabel.textContent = connected ? text.online : text.offline;
+            micPill.innerHTML = '<div class="mic-blink"></div>' + text.listening;
+            endBtn.innerHTML = '<span class="mat">call_end</span>' + text.end;
+            if (!connected) {
+                startBtn.innerHTML = '<span class="mat">mic</span> ' + text.begin;
+            }
+
+            var wSub = document.querySelector('.w-sub');
+            if (wSub) wSub.textContent = text.wSub;
+
+            setChip('chipAdmissions', text.chips.admissions);
+            setChip('chipFees', text.chips.fees);
+            setChip('chipTour', text.chips.tour);
+            setChip('chipFacilities', text.chips.facilities);
+            setChip('chipCurriculum', text.chips.curriculum);
+            setChip('chipAppointment', text.chips.appointment);
+        }
+
+        // ── CLOCK ──
+        function tickClock() {
+            clockEl.textContent = new Date().toLocaleTimeString(localeForLang(), { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        }
+        setInterval(tickClock, 1000); tickClock();
+
+        // ── TICKER ──
+        (function () {
+            var t = _$('tickerTrack');
+            var items = TICKER_ITEMS.concat(TICKER_ITEMS);
+            t.innerHTML = items.map(function (x) { return '<div class="ticker-item"><span class="mat">star</span>' + x + '</div>' }).join('');
+        })();
+
+        // ── CAROUSEL ──
+        function buildSlides() {
+            PHOTOS.forEach(function (p, i) {
+                var s = document.createElement('div');
+                s.className = 'c-slide' + (i === 0 ? ' active' : '');
+                s.innerHTML = '<img src="' + p.url + '" alt="' + p.label + '" loading="lazy"/>' +
+                    '<div class="c-caption"><div class="c-caption-inner">' +
+                    '<div class="c-num">' + String(i + 1).padStart(2, '0') + '</div>' +
+                    '<div><div class="c-label">' + p.label + '</div><div class="c-sublabel">' + p.sub + '</div></div>' +
+                    '</div></div>';
+                carouselZone.insertBefore(s, cDots);
+                var d = document.createElement('button');
+                d.className = i === 0 ? 'active' : '';
+                d.onclick = function () { goSlide(i) };
+                cDots.appendChild(d);
+            });
+        }
+        function goSlide(n) {
+            if (n === curSlide) return;
+            var sl = carouselZone.querySelectorAll('.c-slide'), ds = cDots.querySelectorAll('button');
+            sl[curSlide].classList.remove('active'); ds[curSlide].classList.remove('active');
+            curSlide = n;
+            sl[curSlide].classList.add('active'); ds[curSlide].classList.add('active');
+            cCounter.textContent = String(curSlide + 1).padStart(2, '0') + ' / ' + String(PHOTOS.length).padStart(2, '0');
+        }
+        function nextSlide() { goSlide((curSlide + 1) % PHOTOS.length) }
+        function startAuto() { stopAuto(); slideTimer = setInterval(nextSlide, CFG.slideMs) }
+        function stopAuto() { if (slideTimer) { clearInterval(slideTimer); slideTimer = null; } }
+        buildSlides(); startAuto();
+
+        // ── CHAT ──
+        function addMsg(text, type) {
+            var d = document.createElement('div');
+            d.className = 'msg ' + type;
+            var clean = (text || '').trim();
+            var now = new Date().toLocaleTimeString(localeForLang(), { hour: "2-digit", minute: "2-digit" });
+            if (type === 'agent') {
+                d.innerHTML = '<div class="msg-label">Sophia</div>' + esc(clean) + '<div class="msg-time">' + now + '</div>';
+            } else if (type === 'user') {
+                d.innerHTML = '<div class="msg-label">You</div>' + esc(clean) + '<div class="msg-time">' + now + '</div>';
+            } else {
+                d.className = 'msg sys'; d.textContent = clean;
+            }
+            chatArea.appendChild(d); chatArea.scrollTop = chatArea.scrollHeight;
+        }
+        function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML }
+
+        // ── LIVEKIT ──
+        async function handleStart() {
+            var name = nameInput.value.trim();
+            if (!name) { nameInput.focus(); return }
+            var lang = selectedLang();
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<span class="mat">hourglass_top</span>' + t().connecting;
+            try {
+                var r = await fetch(CFG.tokenUrl + '?name=' + encodeURIComponent(name) + '&lang=' + encodeURIComponent(lang));
+                if (!r.ok) throw new Error('token error');
+                var d = await r.json(); CFG.serverUrl = d.server_url;
+                room = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
+                room.on(LivekitClient.RoomEvent.Disconnected, function () { resetUI(); addMsg(t().disconnectedSys, "sys") });
+                room.on(LivekitClient.RoomEvent.TranscriptionReceived, function (segs) {
+                    segs.forEach(function (s) { if (s.final && s.text) { var ag = s.participantIdentity !== room.localParticipant.identity; addMsg(s.text, ag ? 'agent' : 'user') } });
+                });
+                room.on(LivekitClient.RoomEvent.TrackSubscribed, function (tr) {
+                    if (tr.kind === 'audio') { var el = tr.attach(); el.style.display = 'none'; document.body.appendChild(el); initAudio(el) }
+                });
+                await room.connect(CFG.serverUrl, d.token);
+                await room.localParticipant.setMicrophoneEnabled(true);
+                connected = true;
+                welcomeOverlay.classList.add('hidden');
+                statusDot.classList.add('on'); statusLabel.textContent = t().online;
+                quickChips.classList.add('show'); micPill.classList.add('show'); endBtn.classList.add('show');
+                avOnline.classList.add('show');
+                infoGrid.classList.remove('show');
+                addMsg(t().connectedSys, "sys");
+            } catch (e) { console.error(e); addMsg(t().connectFailed, "sys"); resetUI() }
+        }
+
+        async function handleEnd() { if (room) await room.disconnect() }
+
+        // ── AUDIO ANALYSIS ──
+        function initAudio(el) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            analyser = audioCtx.createAnalyser(); analyser.fftSize = 128;
+            dataArr = new Uint8Array(analyser.frequencyBinCount);
+            var s = audioCtx.createMediaElementSource(el); s.connect(analyser); analyser.connect(audioCtx.destination);
+            loopVoice();
+        }
+        function loopVoice() {
+            requestAnimationFrame(loopVoice);
+            if (!analyser) return;
+            analyser.getByteFrequencyData(dataArr);
+            var avg = dataArr.reduce(function (a, b) { return a + b }, 0) / dataArr.length;
+            var norm = Math.min(avg / 60, 1);
+            var speaking = avg > 14;
+            av3dWrap.classList.toggle('speaking', speaking);
+            voiceWave.classList.toggle('on', speaking);
+            // feed 3D scene
+            if (window._set3DVoice) window._set3DVoice(norm);
+        }
+
+        // ── RESET ──
+        function resetUI() {
+            connected = false; tourActive = false;
+            statusDot.classList.remove('on'); statusLabel.textContent = t().offline;
+            quickChips.classList.remove('show'); micPill.classList.remove('show'); endBtn.classList.remove('show');
+            avOnline.classList.remove('show');
+            av3dWrap.classList.remove('speaking'); voiceWave.classList.remove('on');
+            infoGrid.classList.add('show');
+            startBtn.disabled = false;
+            startBtn.innerHTML = '<span class="mat">mic</span> ' + t().begin;
+            welcomeOverlay.classList.remove('hidden');
+            if (window._set3DVoice) window._set3DVoice(0);
+            startAuto();
+        }
+
+        // ── EVENTS ──
+        nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') handleStart() });
+        langSelect.addEventListener('change', function () { applyLanguageUI(); tickClock(); });
+        document.querySelectorAll('.qchip[data-q]').forEach(function (c) {
+            c.addEventListener('click', function () {
+                if (!connected || !room) return;
+                addMsg(c.dataset.q, 'user');
+                // Visual feedback — pulse the chip
+                c.style.transform = 'scale(0.93)'; c.style.opacity = '0.6';
+                setTimeout(function () { c.style.transform = ''; c.style.opacity = ''; }, 300);
+                // Send text to agent via data channel
+                try {
+                    var enc = new TextEncoder();
+                    room.localParticipant.publishData(
+                        enc.encode(JSON.stringify({ action: 'user_text', text: c.dataset.q })),
+                        { reliable: true }
+                    );
+                } catch (e) { console.warn('Chip send error', e); }
+            });
+        });
+
+        applyLanguageUI();
+        addMsg(t().welcomeSys, "sys");
+    </script>
+</body>
+
+</html>

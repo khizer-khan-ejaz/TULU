@@ -1,0 +1,19 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "The user greeted the assistant in Arabic, and the assistant responded in Arabic. The user responded briefly, and the assistant asked if there was anything they could help with regarding Greenfield International Academy. The user didn't provide a specific request, and the conversation ended shortly after.",
+  "goal": "The goal of the conversation was unclear, and the assistant failed to elicit a specific request or provide a clear solution.",
+  "call_ended_naturally": true,
+  "agent_initiated_end": false,
+  "_metadata": {
+    "room_name": "reception-23fa0ca791",
+    "transcript_path": "logs\\companion_chat_reception-23fa0ca791_20260403_141539.log",
+    "generated_at": "2026-04-03T08:46:34.380212+00:00",
+    "summary_generated_by": "groq_llama-3.1-8b",
+    "transcript_length": 473,
+    "tokens_used": 454,
+    "model": "llama-3.1-8b-instant",
+    "end_reason": "unknown",
+    "agent_initiated_end": false,
+    "tool_calls": []
+  }
+}

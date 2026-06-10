@@ -1,0 +1,19 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "The user initiated a call to Greenfield International Academy, greeting the reception assistant Sophia. The user asked about Sophia's origin, but Sophia failed to provide a clear answer, instead asking how she could assist the user.",
+  "goal": "The conversation should be re-initiated with a clear answer to the user's question, or the user should be asked to rephrase their question.",
+  "call_ended_naturally": false,
+  "agent_initiated_end": false,
+  "_metadata": {
+    "room_name": "reception-fee957eead",
+    "transcript_path": "logs\\companion_chat_reception-fee957eead_20260403_135805.log",
+    "generated_at": "2026-04-03T08:28:49.384783+00:00",
+    "summary_generated_by": "groq_llama-3.1-8b",
+    "transcript_length": 356,
+    "tokens_used": 369,
+    "model": "llama-3.1-8b-instant",
+    "end_reason": "unknown",
+    "agent_initiated_end": false,
+    "tool_calls": []
+  }
+}

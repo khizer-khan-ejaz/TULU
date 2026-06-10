@@ -1,0 +1,19 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "The user, Katitsia, initiated a conversation with the voice agent, Sophia, at Greenfield International Academy. However, the conversation was cut short as the user's voice was not heard by the assistant. The assistant asked if the user could be heard, but there is no response from the user.",
+  "goal": "The goal should be to establish a clear line of communication with the user and continue the conversation.",
+  "call_ended_naturally": false,
+  "agent_initiated_end": false,
+  "_metadata": {
+    "room_name": "reception-72dd0dcb62",
+    "transcript_path": "logs\\companion_chat_reception-72dd0dcb62_20260403_143920.log",
+    "generated_at": "2026-04-03T09:10:10.616714+00:00",
+    "summary_generated_by": "groq_llama-3.1-8b",
+    "transcript_length": 221,
+    "tokens_used": 350,
+    "model": "llama-3.1-8b-instant",
+    "end_reason": "unknown",
+    "agent_initiated_end": false,
+    "tool_calls": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "The user initiated a conversation with the voice assistant, Sophia, who welcomed them to Greenfield International Academy and offered assistance. The user asked for suggestions, and Sophia provided options related to admission, fees, and school timings.",
+  "goal": "The goal of this conversation is to provide information to the user about Greenfield International Academy, and potentially assist with the admission process.",
+  "call_ended_naturally": false,
+  "agent_initiated_end": false,
+  "_metadata": {
+    "room_name": "reception-58cca445ff",
+    "transcript_path": "logs\\companion_chat_reception-58cca445ff_20260403_144657.log",
+    "generated_at": "2026-04-03T09:17:42.630589+00:00",
+    "summary_generated_by": "groq_llama-3.1-8b",
+    "transcript_length": 413,
+    "tokens_used": 420,
+    "model": "llama-3.1-8b-instant",
+    "end_reason": "unknown",
+    "agent_initiated_end": false,
+    "tool_calls": []
+  }
+}

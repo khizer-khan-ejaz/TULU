@@ -1,0 +1,9 @@
+2026-04-03T14:48:49.450630 [user] आपके education plans क्या क्या हैं?
+2026-04-03T14:49:05.248122 [assistant] Greenfield International Academy me aapka swagat hai! Main Sophia hoon. Main aaj aapki kaise madad kar sakti hoon?
+
+पहले मैं हमारे education plans के बारे में जानकारी प्राप्त करना चाहूंगी। क्या आप curriculum के बारे में जानना चाहते हैं?
+2026-04-03T14:49:05.332809 [user] जी जी तकलीफ जी.
+2026-04-03T14:49:11.753004 [assistant] हमारे education plans के बारे में जानकारी के लिए, मैं पहले get_school_info("curriculum") कॉल करूंगा। 
+
+
+2026-04-03T14:49:20.586862 [assistant] हमारे curriculum में CBSE और Cambridge frameworks का मिश्रण है, जिसमें STEM विषयों पर विशेष ध्यान दिया जाता है। कक्षा १ से STEM विषय शुरू हो जाते हैं

@@ -1,0 +1,19 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "The user asked about the education plans of Greenfield International Academy, and the assistant, Sophia, provided information about the curriculum, which is a mix of CBSE and Cambridge frameworks with a focus on STEM subjects.",
+  "goal": "To provide more detailed information about the education plans or to answer the user's specific questions.",
+  "call_ended_naturally": false,
+  "agent_initiated_end": false,
+  "_metadata": {
+    "room_name": "reception-993db80696",
+    "transcript_path": "logs\\companion_chat_reception-993db80696_20260403_144844.log",
+    "generated_at": "2026-04-03T09:19:46.746188+00:00",
+    "summary_generated_by": "groq_llama-3.1-8b",
+    "transcript_length": 728,
+    "tokens_used": 542,
+    "model": "llama-3.1-8b-instant",
+    "end_reason": "unknown",
+    "agent_initiated_end": false,
+    "tool_calls": []
+  }
+}

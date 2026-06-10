@@ -1,0 +1,11 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "Error generating summary",
+  "goal": "Retry summary generation",
+  "_metadata": {
+    "room_name": "console",
+    "generated_at": "2026-06-09T09:27:48.494072+00:00",
+    "end_reason": "unknown",
+    "error": "Error code: 403 - {'error': {'message': 'Access denied. Please check your network settings.'}}"
+  }
+}

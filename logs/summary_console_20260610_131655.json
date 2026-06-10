@@ -1,0 +1,11 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "Error generating summary",
+  "goal": "Retry summary generation",
+  "_metadata": {
+    "room_name": "console",
+    "generated_at": "2026-06-10T07:46:55.129921+00:00",
+    "end_reason": "unknown",
+    "error": "No module named 'groq'"
+  }
+}

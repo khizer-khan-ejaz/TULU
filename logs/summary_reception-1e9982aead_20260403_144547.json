@@ -1,0 +1,19 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "The user greeted the assistant in Arabic, and the assistant responded with a welcome message. The user then mentioned being busy today at university, and the assistant offered to help with class schedules.",
+  "goal": "The assistant should assist the user in finding class schedules or provide further assistance.",
+  "call_ended_naturally": false,
+  "agent_initiated_end": false,
+  "_metadata": {
+    "room_name": "reception-1e9982aead",
+    "transcript_path": "logs\\companion_chat_reception-1e9982aead_20260403_144450.log",
+    "generated_at": "2026-04-03T09:15:47.465059+00:00",
+    "summary_generated_by": "groq_llama-3.1-8b",
+    "transcript_length": 408,
+    "tokens_used": 389,
+    "model": "llama-3.1-8b-instant",
+    "end_reason": "unknown",
+    "agent_initiated_end": false,
+    "tool_calls": []
+  }
+}

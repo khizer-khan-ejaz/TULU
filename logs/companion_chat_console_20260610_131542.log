@@ -1,0 +1,16 @@
+2026-06-10T13:15:44.650708 [user] Hello?
+2026-06-10T13:15:50.868096 [assistant] Welcome to City General Hospital! I'm Sophia. How may I help you today?
+2026-06-10T13:15:53.500241 [user] You please look at my appointment?
+2026-06-10T13:15:59.358994 [assistant] I'd be happy to help you with that. Can you please provide me with your name and the date of your appointment, or your appointment number if you have it?
+2026-06-10T13:16:06.427257 [user] Yes.
+2026-06-10T13:16:06.554959 [user] My they can you book an appointment for tomorrow, eleven AM?
+2026-06-10T13:16:09.779827 [user] I'd be happy to call you.
+2026-06-10T13:16:16.413472 [user] No. No. No. Wait. Wait. Wait. Wait.
+2026-06-10T13:16:18.617087 [user] Go for twelve PM.
+2026-06-10T13:16:23.407356 [user] No. Wait. Go for one PM.
+2026-06-10T13:16:31.658872 [assistant] I've booked an appointment for you at 1 PM tomorrow. I'll just confirm the details with you. Your name and the department you'd like to see a doctor in, please?
+2026-06-10T13:16:35.193363 [user] Yeah. Go for orthopedic department.
+2026-06-10T13:16:45.223938 [user] No. I want to change my
+2026-06-10T13:16:45.405529 [user] to
+2026-06-10T13:16:46.940205 [user] medicine department.
+2026-06-10T13:16:51.910892 [user] You better

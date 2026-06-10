@@ -1,0 +1,13 @@
+{
+  "tool_name": "voice_interactive_session",
+  "context": "The user, who appears to be a student, initiated a conversation with the voice agent, Sophia, to inquire about the teachers at Greenfield International Academy. Sophia provided general information about the teachers' qualifications and teaching methods, but the conversation did not reach a specific resolution or goal.",
+  "goal": "The conversation could have been more productive if the user had provided more specific information about what they were looking for, such as a particular teacher or subject.",
+  "call_ended_naturally": false,
+  "agent_initiated_end": false,
+  "_metadata": {
+    "room_name": "reception-9f7029d1f9",
+    "generated_at": "2026-04-03T09:31:09.090540+00:00",
+    "end_reason": "unknown",
+    "error": null
+  }
+}
